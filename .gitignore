@@ -1,0 +1,34 @@
+# Build outputs
+bin/
+obj/
+publish/
+artifacts/
+releases/
+*.user
+*.suo
+*.cache
+.vs/
+.vscode/
+.idea/
+
+# Secrets & local data
+.env
+.env.*
+*.pfx
+*.snk
+*.key
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.etl
+*.blg
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Temporary test files
+TestResults/
+coverage/

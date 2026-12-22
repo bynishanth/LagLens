@@ -1,0 +1,21 @@
+<Application x:Class="LagLens.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:LagLens.App.Services"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Dark.xaml"/>
+                <ResourceDictionary Source="Themes/Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <svc:BoolToVisibilityConverter x:Key="BoolToVis"/>
+            <svc:BoolToVisibilityConverter x:Key="InvertBoolToVis" Invert="True"/>
+            <svc:NullToVisibilityConverter x:Key="NullToVis"/>
+            <svc:NullToVisibilityConverter x:Key="InvertNullToVis" Invert="True"/>
+            <svc:SeverityToBrushConverter x:Key="SeverityToBrush"/>
+            <svc:ImprovementToBrushConverter x:Key="ImprovementToBrush"/>
+            <svc:EnumToBoolConverter x:Key="NavPageEquals"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,893 @@
+<Window x:Class="LagLens.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:LagLens.App.Controls"
+        xmlns:vm="clr-namespace:LagLens.App.ViewModels"
+        Title="LagLens — Rewind your PC's performance."
+        Width="1220" Height="780" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        Icon="pack://application:,,,/Assets/LagLens.ico"
+        Closing="Window_Closing"
+        IsVisibleChanged="Window_IsVisibleChanged">
+
+    <Grid Background="{DynamicResource BgBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="228"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,1,0"
+                Padding="14,18">
+            <DockPanel>
+                <!-- Brand -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,22">
+                    <Viewbox Width="30" Height="30" Margin="0,0,10,0">
+                        <Canvas Width="30" Height="30">
+                            <Path Data="{StaticResource LagLensLogoCircle}" Stroke="{DynamicResource RamBrush}" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Path Data="{StaticResource LagLensLogoArrow}" Stroke="{DynamicResource RamBrush}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Path Data="{StaticResource LagLensLogoWave}" Stroke="{DynamicResource CpuBrush}" StrokeThickness="2.0" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                            <Path Data="{StaticResource LagLensLogoHandle}" Stroke="{DynamicResource PrimaryBrush}" StrokeThickness="2.6" StrokeStartLineCap="Round"/>
+                        </Canvas>
+                    </Viewbox>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="LagLens" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="Bold"/>
+                        <TextBlock Text="Offline Perf DVR" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Footer Self-Monitoring Card -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="2,10,2,0">
+                    <Button Content="Rewind Overlay" Command="{Binding TriggerOverlayCommand}"
+                            Style="{StaticResource PrimaryButton}" Margin="0,0,0,10"/>
+                    <Border Style="{StaticResource SubtleCardBorder}" Padding="10,8">
+                        <StackPanel>
+                            <TextBlock Text="SELF-MONITORING" FontSize="9.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock Text="{Binding SelfOverheadText}" FontSize="10.5" Margin="0,2,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                            <DockPanel Margin="0,5,0,0">
+                                <TextBlock Text="Buffer:" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock Text="{Binding BufferSummary}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource RamBrush}" DockPanel.Dock="Right" HorizontalAlignment="Right"/>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding HotkeyBadge, StringFormat='Hotkey: {0}'}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+                               HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+
+                <!-- Navigation Buttons -->
+                <StackPanel>
+                    <RadioButton Content="Overview" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 IsChecked="{Binding CurrentPage, Converter={StaticResource NavPageEquals}, ConverterParameter=Overview, Mode=OneWay}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavPage.Overview}"/>
+                    <RadioButton Content="Instant Replay" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 IsChecked="{Binding CurrentPage, Converter={StaticResource NavPageEquals}, ConverterParameter=InstantReplay, Mode=OneWay}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavPage.InstantReplay}"/>
+                    <RadioButton Content="Incidents" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 IsChecked="{Binding CurrentPage, Converter={StaticResource NavPageEquals}, ConverterParameter=Incidents, Mode=OneWay}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavPage.Incidents}"/>
+                    <RadioButton Content="Gaming" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 IsChecked="{Binding CurrentPage, Converter={StaticResource NavPageEquals}, ConverterParameter=Gaming, Mode=OneWay}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavPage.Gaming}"/>
+                    <RadioButton Content="Compare" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 IsChecked="{Binding CurrentPage, Converter={StaticResource NavPageEquals}, ConverterParameter=Compare, Mode=OneWay}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavPage.Compare}"/>
+                    <RadioButton Content="Weekly Reports" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 IsChecked="{Binding CurrentPage, Converter={StaticResource NavPageEquals}, ConverterParameter=WeeklyReports, Mode=OneWay}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavPage.WeeklyReports}"/>
+                    <RadioButton Content="Settings" Style="{StaticResource NavButton}" GroupName="Nav"
+                                 IsChecked="{Binding CurrentPage, Converter={StaticResource NavPageEquals}, ConverterParameter=Settings, Mode=OneWay}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:NavPage.Settings}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="52"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Top Utility Bar -->
+            <Border Grid.Row="0" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="0,0,0,1" Padding="24,0">
+                <DockPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Margin="0,0,8,0">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource GpuBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource DiskBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Text="{Binding HotkeyWarning}" FontSize="11.5" Foreground="{DynamicResource DiskBrush}" Margin="14,0,0,0"
+                                   Visibility="{Binding HotkeyWarning, Converter={StaticResource NullToVis}}"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding LivePower}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                        <Button Command="{Binding TogglePauseCommand}" Style="{StaticResource SecondaryButton}" Padding="10,5" FontSize="12">
+                            <Button.Content>
+                                <TextBlock>
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Pause"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPaused}" Value="True">
+                                                    <Setter Property="Text" Value="Resume"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Button.Content>
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Page Views -->
+            <Grid Grid.Row="1" Margin="24,18">
+
+                <!-- 1. OVERVIEW -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static vm:NavPage.Overview}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Overview" Style="{StaticResource PageTitle}"/>
+                                <TextBlock Text="Live rolling telemetry with offline instant replay ready." Style="{StaticResource MutedLabel}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Capture &amp; Replay Now" Command="{Binding TriggerOverlayCommand}"
+                                    Style="{StaticResource SecondaryButton}" VerticalAlignment="Center" Padding="14,8"/>
+                        </Grid>
+
+                        <!-- 4 KPI Cards -->
+                        <UniformGrid Columns="4" Margin="0,0,0,14">
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="CPU" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource CpuBrush}"/>
+                                    <TextBlock Text="{Binding LiveCpu}" FontSize="28" FontWeight="Bold" Margin="0,4,0,2"/>
+                                    <TextBlock Text="{Binding LiveCommit, StringFormat='Commit: {0}'}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                    <ctrl:SparklineControl Height="32" Margin="0,8,0,0" Values="{Binding CpuSpark}" StrokeBrush="{DynamicResource CpuBrush}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="MEMORY" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource RamBrush}"/>
+                                    <TextBlock Text="{Binding LiveRam}" FontSize="28" FontWeight="Bold" Margin="0,4,0,2"/>
+                                    <TextBlock Text="{Binding LiveRamDetail}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                    <ctrl:SparklineControl Height="32" Margin="0,8,0,0" Values="{Binding RamSpark}" StrokeBrush="{DynamicResource RamBrush}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="DISK ACTIVE" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource DiskBrush}"/>
+                                    <TextBlock Text="{Binding LiveDisk}" FontSize="28" FontWeight="Bold" Margin="0,4,0,2"/>
+                                    <TextBlock Text="{Binding LiveDiskDetail}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                                    <ctrl:SparklineControl Height="32" Margin="0,8,0,0" Values="{Binding DiskSpark}" StrokeBrush="{DynamicResource DiskBrush}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="GPU" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource GpuBrush}"/>
+                                    <TextBlock Text="{Binding LiveGpu}" FontSize="28" FontWeight="Bold" Margin="0,4,0,2"/>
+                                    <TextBlock Text="{Binding LiveGpuDetail}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis"/>
+                                    <ctrl:SparklineControl Height="32" Margin="0,8,0,0" Values="{Binding GpuSpark}" StrokeBrush="{DynamicResource GpuBrush}"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <!-- Combined Rolling Chart -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14" Padding="14,12">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Last 60 Seconds" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,16,0"/>
+                                        <Rectangle Width="8" Height="3" Fill="{DynamicResource CpuBrush}" Margin="0,0,4,0"/>
+                                        <TextBlock Text="CPU" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,10,0"/>
+                                        <Rectangle Width="8" Height="3" Fill="{DynamicResource RamBrush}" Margin="0,0,4,0"/>
+                                        <TextBlock Text="RAM" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,10,0"/>
+                                        <Rectangle Width="8" Height="3" Fill="{DynamicResource DiskBrush}" Margin="0,0,4,0"/>
+                                        <TextBlock Text="Disk" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,10,0"/>
+                                        <Rectangle Width="8" Height="3" Fill="{DynamicResource GpuBrush}" Margin="0,0,4,0"/>
+                                        <TextBlock Text="GPU" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding LiveNet}" FontSize="11.5" Foreground="{DynamicResource NetworkBrush}" Margin="0,0,14,0"/>
+                                        <TextBlock Text="{Binding LivePaging, StringFormat='Paging: {0}'}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <ctrl:TimelineChartControl Height="165" Samples="{Binding OverviewSamples}"
+                                                           ShowCpu="True" ShowRam="True" ShowDisk="True" ShowGpu="True"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Bottom 2-col: Top Processes & Physical Disks / Leak Watch -->
+                        <Grid Background="{DynamicResource BgBrush}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.4*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                                <StackPanel>
+                                    <TextBlock Text="Top Active Processes" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,8"/>
+                                    <ListView ItemsSource="{Binding LiveTopProcesses}" MaxHeight="220">
+                                        <ListView.View>
+                                            <GridView>
+                                                <GridViewColumn Header="Name" Width="155" DisplayMemberBinding="{Binding Name}"/>
+                                                <GridViewColumn Header="PID" Width="56" DisplayMemberBinding="{Binding Pid}"/>
+                                                <GridViewColumn Header="CPU" Width="60" DisplayMemberBinding="{Binding CpuText}"/>
+                                                <GridViewColumn Header="RAM" Width="68" DisplayMemberBinding="{Binding RamText}"/>
+                                                <GridViewColumn Header="I/O" Width="74" DisplayMemberBinding="{Binding IoText}"/>
+                                                <GridViewColumn Header="GPU" Width="48" DisplayMemberBinding="{Binding GpuText}"/>
+                                            </GridView>
+                                        </ListView.View>
+                                    </ListView>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Grid.Column="1">
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="Physical Drives" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,6"/>
+                                        <ItemsControl ItemsSource="{Binding LiveDisks}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,4">
+                                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5"/>
+                                                        <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" FontSize="12" Foreground="{DynamicResource DiskBrush}">
+                                                            <Run Text="{Binding ActivePercent, StringFormat='{}{0:F0}%'}"/>
+                                                            <Run Text="  •  " Foreground="{DynamicResource TextMutedBrush}"/>
+                                                            <Run Text="{Binding LatencyMs, StringFormat='{}{0:F1} ms'}" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                        </TextBlock>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource CardBorder}">
+                                    <StackPanel>
+                                        <TextBlock Text="Background App Impact" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,4"/>
+                                        <TextBlock Text="Score = CPU (40) + RAM (25) + I/O (15) + Incidents (20)" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,6"/>
+                                        <ItemsControl ItemsSource="{Binding BackgroundImpact}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,3" ToolTip="{Binding CalculationBreakdown}">
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding ImpactScore, StringFormat='{}{0:F0}/100'}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" Margin="10,0,0,0"/>
+                                                        <TextBlock Text="{Binding ProcessName}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Text="{Binding CollectorStatus}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 2. INSTANT REPLAY -->
+                <Grid Background="{DynamicResource BgBrush}">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static vm:NavPage.InstantReplay}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="225"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                            <TextBlock Text="{Binding ReplayTitle}" Style="{StaticResource PageTitle}" FontSize="20" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="Drag playhead to scrub • Shift+Drag to zoom • Left/Right arrows step" Style="{StaticResource MutedLabel}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Capture" Command="{Binding CaptureLiveReplayBufferCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Padding="10,6"/>
+                            <Button Content="Play / Pause" Command="{Binding ToggleReplayPlaybackCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Padding="10,6"/>
+                            <Button Content="Reset Zoom" Command="{Binding ResetReplayZoomCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Padding="10,6"/>
+                            <Button Content="Share Card" Command="{Binding ExportIncidentShareCardCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Padding="10,6"/>
+                            <Button Content="Save Incident" Command="{Binding SaveCurrentReplayIncidentCommand}" Style="{StaticResource PrimaryButton}" Padding="12,6"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Series toggles & readouts -->
+                    <DockPanel Grid.Row="1" Margin="0,0,0,8">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <CheckBox Content="CPU" IsChecked="{Binding ShowCpuSeries}" Foreground="{DynamicResource CpuBrush}" Margin="0,0,12,0" FontWeight="SemiBold"/>
+                            <CheckBox Content="RAM" IsChecked="{Binding ShowRamSeries}" Foreground="{DynamicResource RamBrush}" Margin="0,0,12,0" FontWeight="SemiBold"/>
+                            <CheckBox Content="Disk" IsChecked="{Binding ShowDiskSeries}" Foreground="{DynamicResource DiskBrush}" Margin="0,0,12,0" FontWeight="SemiBold"/>
+                            <CheckBox Content="GPU" IsChecked="{Binding ShowGpuSeries}" Foreground="{DynamicResource GpuBrush}" Margin="0,0,12,0" FontWeight="SemiBold"/>
+                            <CheckBox Content="Net" IsChecked="{Binding ShowNetworkSeries}" Foreground="{DynamicResource NetworkBrush}" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Text="{Binding ReplayTimestamp}" FontFamily="{StaticResource MonoFont}" FontSize="12.5" FontWeight="Bold" Margin="0,0,14,0"/>
+                            <TextBlock Text="{Binding ReplayCpu, StringFormat='CPU {0}'}" Foreground="{DynamicResource CpuBrush}" FontSize="12" Margin="0,0,10,0"/>
+                            <TextBlock Text="{Binding ReplayRam, StringFormat='RAM {0}'}" Foreground="{DynamicResource RamBrush}" FontSize="12" Margin="0,0,10,0"/>
+                            <TextBlock Text="{Binding ReplayDisk, StringFormat='Disk {0}'}" Foreground="{DynamicResource DiskBrush}" FontSize="12" Margin="0,0,10,0"/>
+                            <TextBlock Text="{Binding ReplayLatency, StringFormat='Lat {0}'}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,10,0"/>
+                            <TextBlock Text="{Binding ReplayGpu, StringFormat='GPU {0}'}" Foreground="{DynamicResource GpuBrush}" FontSize="12"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="8" Margin="0,0,0,10">
+                        <ctrl:TimelineChartControl Samples="{Binding ReplaySamples}"
+                                                   Incidents="{Binding ReplayIncidents}"
+                                                   SelectedIndex="{Binding ReplaySelectedIndex, Mode=TwoWay}"
+                                                   ZoomStartIndex="{Binding ReplayZoomStart, Mode=TwoWay}"
+                                                   ZoomEndIndex="{Binding ReplayZoomEnd, Mode=TwoWay}"
+                                                   ShowCpu="{Binding ShowCpuSeries}"
+                                                   ShowRam="{Binding ShowRamSeries}"
+                                                   ShowDisk="{Binding ShowDiskSeries}"
+                                                   ShowGpu="{Binding ShowGpuSeries}"
+                                                   ShowNetwork="{Binding ShowNetworkSeries}"/>
+                    </Border>
+
+                    <!-- Explanation + Bookmark Bar -->
+                    <Grid Grid.Row="3" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.6*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource SubtleCardBorder}" Margin="0,0,10,0">
+                            <StackPanel>
+                                <TextBlock Text="{Binding ReplayExplanation}" FontSize="12.5" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding ReplayActionText}" FontSize="11.5" Foreground="{DynamicResource GpuBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource SubtleCardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="Add Performance Bookmark" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                                <Grid Background="{DynamicResource BgBrush}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="162"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ComboBox Grid.Column="0" ItemsSource="{Binding BookmarkCategories}" SelectedItem="{Binding NewBookmarkCategory}" Margin="0,0,6,0"/>
+                                    <TextBox Grid.Column="1" Text="{Binding NewBookmarkLabel, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,6,0"/>
+                                    <Button Grid.Column="2" Content="Mark" Command="{Binding AddBookmarkCommand}" Style="{StaticResource SecondaryButton}" Padding="10,5"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Historical Process List at Playhead -->
+                    <Border Grid.Row="4" Style="{StaticResource CardBorder}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="Historical Process Snapshot (exited processes preserved)" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <ListView ItemsSource="{Binding ReplayProcesses}">
+                                <ListView.View>
+                                    <GridView>
+                                        <GridViewColumn Header="Process" Width="220" DisplayMemberBinding="{Binding Name}"/>
+                                        <GridViewColumn Header="PID" Width="72" DisplayMemberBinding="{Binding Pid}"/>
+                                        <GridViewColumn Header="CPU" Width="80" DisplayMemberBinding="{Binding CpuText}"/>
+                                        <GridViewColumn Header="RAM" Width="90" DisplayMemberBinding="{Binding RamText}"/>
+                                        <GridViewColumn Header="Process I/O" Width="100" DisplayMemberBinding="{Binding IoText}"/>
+                                        <GridViewColumn Header="GPU" Width="70" DisplayMemberBinding="{Binding GpuText}"/>
+                                        <GridViewColumn Header="State" Width="120" DisplayMemberBinding="{Binding StatusTag}"/>
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <!-- 3. INCIDENTS & LAG FINGERPRINTS -->
+                <Grid Background="{DynamicResource BgBrush}">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static vm:NavPage.Incidents}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Incidents &amp; Time Machine" Style="{StaticResource PageTitle}"/>
+                            <TextBlock Text="Saved local incident history, recurring lag fingerprints, and exports." Style="{StaticResource MutedLabel}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="Export CSV" Command="{Binding ExportIncidentsCsvCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0"/>
+                            <Button Content="Export JSON" Command="{Binding ExportIncidentsJsonCommand}" Style="{StaticResource SecondaryButton}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+                        <TextBox Width="260" Text="{Binding IncidentSearchFilter, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0"/>
+                        <ComboBox Width="170" ItemsSource="{Binding SeverityFilters}" DisplayMemberPath="Label" SelectedIndex="{Binding SelectedSeverityFilterIndex}" Margin="0,0,8,0"/>
+                        <Button Content="Filter" Command="{Binding LoadIncidentsCommand}" Style="{StaticResource SecondaryButton}"/>
+                    </StackPanel>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.7*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,12,0">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                    <Button Content="Share Card" Command="{Binding ExportIncidentShareCardCommand}" CommandParameter="{Binding SelectedHistoryIncident}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
+                                    <Button Content="Delete" Command="{Binding DeleteIncidentCommand}" CommandParameter="{Binding SelectedHistoryIncident}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
+                                    <Button Content="Open in Time Machine" Command="{Binding OpenIncidentTimeMachineCommand}" CommandParameter="{Binding SelectedHistoryIncident}" Style="{StaticResource PrimaryButton}"/>
+                                </StackPanel>
+                                <ListView ItemsSource="{Binding SavedIncidents}" SelectedItem="{Binding SelectedHistoryIncident}">
+                                    <ListView.View>
+                                        <GridView>
+                                            <GridViewColumn Header="When" Width="125" DisplayMemberBinding="{Binding StartedUtc, StringFormat='{}{0:MMM d HH:mm:ss}'}"/>
+                                            <GridViewColumn Header="Severity" Width="80" DisplayMemberBinding="{Binding Severity}"/>
+                                            <GridViewColumn Header="Title" Width="195" DisplayMemberBinding="{Binding Title}"/>
+                                            <GridViewColumn Header="Confidence" Width="80" DisplayMemberBinding="{Binding Confidence}"/>
+                                            <GridViewColumn Header="CPU" Width="60" DisplayMemberBinding="{Binding PeakCpuPercent, StringFormat='{}{0:F0}%'}"/>
+                                            <GridViewColumn Header="Disk" Width="60" DisplayMemberBinding="{Binding PeakDiskActivePercent, StringFormat='{}{0:F0}%'}"/>
+                                        </GridView>
+                                    </ListView.View>
+                                </ListView>
+                            </DockPanel>
+                        </Border>
+
+                        <StackPanel Grid.Column="1">
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="Lag Fingerprints" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,6"/>
+                                    <ItemsControl ItemsSource="{Binding Fingerprints}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource SubtleCardBorder}" Margin="0,0,0,6" Padding="10,7">
+                                                    <StackPanel>
+                                                        <DockPanel>
+                                                            <TextBlock Text="{Binding PrimaryProcess}" FontWeight="SemiBold" FontSize="12.5"/>
+                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Occurrences, StringFormat='{}{0}x'}" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}"/>
+                                                        </DockPanel>
+                                                        <TextBlock Text="{Binding Description}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="Memory Leak Watch" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,4"/>
+                                    <TextBlock Text="Flags processes growing steadily over ≥30 min (R² ≥ 0.80)." FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                    <ItemsControl ItemsSource="{Binding LeakAlerts}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource SubtleCardBorder}" Margin="0,0,0,6">
+                                                    <TextBlock Text="{Binding Explanation}" FontSize="11.5" TextWrapping="Wrap"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <!-- 4. GAMING MODE -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static vm:NavPage.Gaming}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Gaming Performance Analyzer" Style="{StaticResource PageTitle}"/>
+                                <TextBlock Text="Non-injecting ETW frame-time capture powered by Intel PresentMon. Never estimates FPS." Style="{StaticResource MutedLabel}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel Margin="0,0,8,0">
+                                    <TextBlock Text="Target exe (blank = active)" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,2"/>
+                                    <TextBox Width="180" Text="{Binding GamingTargetExe}" ToolTip="Optional process name (e.g. cs2.exe). Leave blank for active game."/>
+                                </StackPanel>
+                                <Button Command="{Binding ToggleGamingCaptureCommand}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Bottom">
+                                    <Button.Content>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="Start Capture"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsGamingCapturing}" Value="True">
+                                                            <Setter Property="Text" Value="Stop &amp; Summarize"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Button.Content>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="PresentMon Status" FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock Text="{Binding PresentMonStatusText}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,2" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding PresentMonPath}" FontSize="11" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+                                <Border Style="{StaticResource SubtleCardBorder}" Margin="0,10,0,0" Visibility="{Binding ShowPermissionHelp, Converter={StaticResource BoolToVis}}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="Copy Command" Command="{Binding CopyPermissionCommand}" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0"/>
+                                        <StackPanel>
+                                            <TextBlock Text="Enable standard-user ETW capture (one-time admin step, then sign out/in):" FontSize="11.5" Foreground="{DynamicResource DiskBrush}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding PermissionCommand}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <UniformGrid Columns="4" Margin="0,0,0,14">
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="AVERAGE FPS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource GpuBrush}"/>
+                                    <TextBlock Text="{Binding GamingAvgFps}" FontSize="26" FontWeight="Bold" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="1% LOW FPS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource CpuBrush}"/>
+                                    <TextBlock Text="{Binding GamingLow1Fps}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="0.1% LOW FPS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource RamBrush}"/>
+                                    <TextBlock Text="{Binding GamingLow01Fps}" FontSize="22" FontWeight="Bold" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="STUTTERS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource CriticalBrush}"/>
+                                    <TextBlock Text="{Binding GamingStutters}" FontSize="18" FontWeight="Bold" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Frame-Time Trace (ms)" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,6"/>
+                                <ctrl:SparklineControl Height="100" Values="{Binding GamingFrameTimes}" StrokeBrush="{DynamicResource GpuBrush}" MaxValue="0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="Saved Gaming Sessions" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,6"/>
+                                <ListView ItemsSource="{Binding GamingSessions}" SelectedItem="{Binding SelectedGamingSession}" MaxHeight="200">
+                                    <ListView.View>
+                                        <GridView>
+                                            <GridViewColumn Header="Game" Width="180" DisplayMemberBinding="{Binding ProcessName}"/>
+                                            <GridViewColumn Header="Started" Width="135" DisplayMemberBinding="{Binding StartedUtc, StringFormat='{}{0:MMM d HH:mm}'}"/>
+                                            <GridViewColumn Header="Frames" Width="80" DisplayMemberBinding="{Binding FrameCount}"/>
+                                            <GridViewColumn Header="Avg FPS" Width="80" DisplayMemberBinding="{Binding AverageFps, StringFormat='{}{0:F1}'}"/>
+                                            <GridViewColumn Header="1% Low" Width="80" DisplayMemberBinding="{Binding OnePercentLowFps, StringFormat='{}{0:F1}'}"/>
+                                            <GridViewColumn Header="Summary" Width="280" DisplayMemberBinding="{Binding Summary}"/>
+                                        </GridView>
+                                    </ListView.View>
+                                </ListView>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 5. COMPARE -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static vm:NavPage.Compare}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <StackPanel>
+                        <TextBlock Text="Before &amp; After Comparison" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="Compare two saved snapshots across drivers, browser tabs, power modes, or upgrades." Style="{StaticResource MutedLabel}" Margin="0,2,0,14"/>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Save Current Rolling Buffer as Session" FontWeight="SemiBold" FontSize="13" Margin="0,0,0,8"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="Session Name" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,2"/>
+                                        <TextBox Width="260" Text="{Binding NewSessionName}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,8,0">
+                                        <TextBlock Text="Category" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="2,0,0,2"/>
+                                        <ComboBox Width="170" ItemsSource="{Binding CompareTags}" SelectedItem="{Binding NewSessionTag}"/>
+                                    </StackPanel>
+                                    <Button Content="Save Snapshot" Command="{Binding SaveComparisonSnapshotCommand}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Bottom"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <StackPanel Margin="0,0,14,0">
+                                        <TextBlock Text="Before Session" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <ComboBox Width="260" ItemsSource="{Binding ComparisonSessions}" DisplayMemberPath="Name" SelectedItem="{Binding CompareBefore}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,14,0">
+                                        <TextBlock Text="After Session" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <ComboBox Width="260" ItemsSource="{Binding ComparisonSessions}" DisplayMemberPath="Name" SelectedItem="{Binding CompareAfter}"/>
+                                    </StackPanel>
+                                    <Button Content="Compare" Command="{Binding RunComparisonCommand}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Bottom"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding CompareSummary}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,8"/>
+                                <ItemsControl ItemsSource="{Binding ComparisonWarnings}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource WarningSubtleBrush}" CornerRadius="6" Padding="10,6" Margin="0,0,0,6">
+                                                <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource DiskBrush}" TextWrapping="Wrap"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ListView ItemsSource="{Binding ComparisonDeltas}">
+                                    <ListView.View>
+                                        <GridView>
+                                            <GridViewColumn Header="Metric" Width="210" DisplayMemberBinding="{Binding MetricName}"/>
+                                            <GridViewColumn Header="Before" Width="150" DisplayMemberBinding="{Binding BeforeText}"/>
+                                            <GridViewColumn Header="After" Width="150" DisplayMemberBinding="{Binding AfterText}"/>
+                                            <GridViewColumn Header="Change" Width="140">
+                                                <GridViewColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding ChangeText}" FontWeight="SemiBold"
+                                                                   Foreground="{Binding IsImprovement, Converter={StaticResource ImprovementToBrush}}"/>
+                                                    </DataTemplate>
+                                                </GridViewColumn.CellTemplate>
+                                            </GridViewColumn>
+                                        </GridView>
+                                    </ListView.View>
+                                </ListView>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 6. WEEKLY REPORTS -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static vm:NavPage.WeeklyReports}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="{Binding ReportHeadline}" Style="{StaticResource PageTitle}"/>
+                                <TextBlock Text="{Binding LatestReport.TrendSummary}" Style="{StaticResource MutedLabel}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="Refresh" Command="{Binding GenerateWeeklyReportCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"/>
+                                <Button Content="Export PDF Report" Command="{Binding ExportWeeklyPdfCommand}" Style="{StaticResource PrimaryButton}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <UniformGrid Columns="4" Margin="0,0,0,14">
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="MONITORED TIME" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                                    <TextBlock Text="{Binding LatestReport.TotalMonitoredHours, StringFormat='{}{0:F1} hrs'}" FontSize="24" FontWeight="Bold" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="INCIDENTS" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                                    <TextBlock Text="{Binding LatestReport.TotalIncidents}" FontSize="24" FontWeight="Bold" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}" Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="TOP BOTTLENECK" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                                    <TextBlock Text="{Binding LatestReport.MostFrequentBottleneck}" FontSize="15" FontWeight="Bold" Margin="0,9,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="PEAK RAM" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource RamBrush}"/>
+                                    <TextBlock Text="{Binding LatestReport.PeakRamPercent, StringFormat='{}{0:F0}%'}" FontSize="24" FontWeight="Bold" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Daily Breakdown" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,6"/>
+                                <ListView ItemsSource="{Binding ReportDailyRows}" MaxHeight="200">
+                                    <ListView.View>
+                                        <GridView>
+                                            <GridViewColumn Header="Date (UTC)" Width="120" DisplayMemberBinding="{Binding DayUtc}"/>
+                                            <GridViewColumn Header="Samples" Width="90" DisplayMemberBinding="{Binding SampleCount}"/>
+                                            <GridViewColumn Header="Incidents" Width="90" DisplayMemberBinding="{Binding IncidentCount}"/>
+                                            <GridViewColumn Header="Avg CPU" Width="90" DisplayMemberBinding="{Binding AvgCpuPercent, StringFormat='{}{0:F1}%'}"/>
+                                            <GridViewColumn Header="Peak CPU" Width="90" DisplayMemberBinding="{Binding PeakCpuPercent, StringFormat='{}{0:F1}%'}"/>
+                                            <GridViewColumn Header="Avg RAM" Width="90" DisplayMemberBinding="{Binding AvgRamPercent, StringFormat='{}{0:F1}%'}"/>
+                                            <GridViewColumn Header="Peak Latency" Width="110" DisplayMemberBinding="{Binding PeakDiskLatencyMs, StringFormat='{}{0:F1} ms'}"/>
+                                        </GridView>
+                                    </ListView.View>
+                                </ListView>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="Smart Recommendations (Evidence-Backed)" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,8"/>
+                                <ItemsControl ItemsSource="{Binding LiveRecommendations}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource SubtleCardBorder}" Margin="0,0,0,8">
+                                                <StackPanel>
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Confidence, StringFormat='Confidence: {0}'}" FontSize="11" Foreground="{DynamicResource RamBrush}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                    </DockPanel>
+                                                    <TextBlock Text="{Binding Evidence}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,2" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Action}" FontSize="11.5" Foreground="{DynamicResource GpuBrush}" TextWrapping="Wrap"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 7. SETTINGS -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Style>
+                        <Style TargetType="ScrollViewer">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentPage}" Value="{x:Static vm:NavPage.Settings}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ScrollViewer.Style>
+                    <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+                        <TextBlock Text="Settings" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="100% offline • No account, no telemetry, no automatic process killing." Style="{StaticResource MutedLabel}" Margin="0,2,0,14"/>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Monitoring &amp; Hotkey" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,10"/>
+                                <UniformGrid Columns="3" Margin="0,0,0,10">
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock Text="History Buffer (seconds)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding HistoryDurationOptions}" SelectedItem="{Binding SettingHistorySeconds}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock Text="Detection Sensitivity" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding SensitivityOptions}" SelectedItem="{Binding SettingSensitivity}"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Retention (days)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding RetentionOptions}" SelectedItem="{Binding SettingRetentionDays}"/>
+                                    </StackPanel>
+                                </UniformGrid>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,10">
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock Text="Hotkey Modifiers" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <ComboBox Width="160" ItemsSource="{Binding ModifierOptions}" SelectedItem="{Binding SettingHotkeyModifiers}"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Hotkey Key" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <ComboBox Width="120" ItemsSource="{Binding KeyOptions}" SelectedItem="{Binding SettingHotkeyKey}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <CheckBox Content="High-resolution mode (500 ms sampling, slightly higher CPU)" IsChecked="{Binding SettingHighResMode}" Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox Content="Battery saver mode (adaptive slower sampling on battery)" IsChecked="{Binding SettingBatterySaver}" Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Behavior, Appearance &amp; Privacy" Style="{StaticResource SectionTitle}" FontSize="14" Margin="0,0,0,8"/>
+                                <CheckBox Content="Launch LagLens at Windows startup (opt-in, no admin required)" IsChecked="{Binding SettingLaunchAtStartup}" Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox Content="Minimize to system tray when closing window" IsChecked="{Binding SettingMinimizeToTray}" Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox Content="Show tray notifications for high-severity spikes" IsChecked="{Binding SettingNotifications}" Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox Content="Silent gaming mode (suppress notifications while capturing)" IsChecked="{Binding SettingSilentGaming}" Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox Content="Dark theme (turn off for Light theme)" IsChecked="{Binding SettingDarkTheme}" Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox Content="Reduced motion" IsChecked="{Binding SettingReducedMotion}" Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox Content="Automatically redact usernames &amp; paths on Share Cards" IsChecked="{Binding SettingRedactShareCards}" Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox Content="Redact usernames &amp; paths in CSV / JSON / PDF exports" IsChecked="{Binding SettingRedactExports}" Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+
+                                <TextBlock Text="Excluded Applications (comma-separated, e.g., devenv, msbuild)" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,10,0,4"/>
+                                <TextBox Text="{Binding SettingExcludedAppsText}"/>
+                                <TextBlock Text="Optional Custom PresentMon.exe Path" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,10,0,4"/>
+                                <TextBox Text="{Binding SettingCustomPresentMonPath}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+                            <Button Content="Save &amp; Apply" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,10,0"/>
+                            <Button Content="Reset Defaults" Command="{Binding ResetSettingsCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0"/>
+                            <Button Content="Clear All Local History" Command="{Binding ClearHistoryCommand}" Style="{StaticResource SecondaryButton}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding SettingsFeedback}" FontSize="12" Foreground="{DynamicResource GpuBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
